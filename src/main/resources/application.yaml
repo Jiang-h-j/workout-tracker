@@ -1,3 +1,5 @@
 spring:
   application:
     name: workout-tracker
+server:
+  port: 8080
