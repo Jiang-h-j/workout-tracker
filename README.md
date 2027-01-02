@@ -8,6 +8,7 @@ Workout Tracker 是一个基于 Spring Boot 的健身训练追踪 API，旨在�
 - [x] 完成 8 张表的设计，整理[实体关系、字段说明与设计取舍](docs/database-design.md)。
 - [x] 编写适用于 MySQL 8.0.16+ 的[建表脚本](db/schema.sql)，在 MySQL 8.0.32 空库中验证建表和关键约束。
 - [x] 编写[动作库初始化脚本](db/seed.sql)，包含 3 个训练类别、8 个目标肌群和 30 个常用动作。
+- [x] 集成 MyBatis 与 MySQL，通过[训练类别查询集成测试](src/test/java/jianghj/practice/workouttracker/exercise/mapper/ExerciseCategoryMapperTest.java)验证 XML 映射和数据读取。
 - [ ] 实现用户认证、训练计划、日历打卡和历史报告等业务接口。
 
 ## 功能规划
@@ -37,14 +38,22 @@ Workout Tracker 是一个基于 Spring Boot 的健身训练追踪 API，旨在�
 
 ### 初始化数据库
 
-在项目根目录启动 MySQL 客户端，选中一个空数据库后执行：
+[application.yaml](src/main/resources/application.yaml) 默认连接 `jdbc:mysql://localhost:3306/workout_tracker`。首次使用时，在项目根目录启动 MySQL 命令行客户端，用有建库权限的账号执行：
 
 ```sql
+CREATE DATABASE workout_tracker CHARACTER SET utf8mb4;
+USE workout_tracker;
 SOURCE db/schema.sql;
 SOURCE db/seed.sql;
 ```
 
-已建表时只执行 `seed.sql`。脚本按名称补齐缺失数据，不覆盖同名记录，也不恢复已逻辑删除的动作。若手动改名，重跑时原名称会被视为缺失。
+如果已创建空库，跳过 `CREATE DATABASE`；如果已建表，选中该库后只执行 `SOURCE db/seed.sql;`。初始化脚本按名称补齐缺失数据，不覆盖同名记录，也不恢复已逻辑删除的动作。若手动改名，重跑时原名称会被视为缺失。
+
+### 配置数据库连接
+
+在运行应用或测试的环境中设置 `DB_USERNAME`（MySQL 用户名）和 `DB_PASSWORD`（对应密码）。使用 IntelliJ IDEA 时，分别在 Spring Boot 和 JUnit 运行配置中设置这两个变量。不要将真实密码提交到仓库。
+
+`ExerciseCategoryMapperTest` 会查询实际连接的数据库，要求 `exercise_categories` 表中至少有一条记录。
 
 ### 启动与测试
 
